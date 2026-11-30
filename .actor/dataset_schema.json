@@ -1,0 +1,43 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "publishedPageURL": { "description": "Published page from the input" },
+      "expectedDestinationURL": { "description": "Expected destination URL from the input" },
+      "outcome": {
+        "type": "string",
+        "enum": ["found", "not_found", "indeterminate", "not_checked", "error"]
+      },
+      "httpStatus": { "type": ["integer", "null"] },
+      "result": { "type": "object", "description": "The checker's response, unchanged" },
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" }
+        },
+        "required": ["code", "message"]
+      }
+    },
+    "required": ["publishedPageURL", "expectedDestinationURL", "outcome", "httpStatus"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": ["publishedPageURL", "expectedDestinationURL", "outcome", "httpStatus", "error"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "publishedPageURL": { "label": "Published page", "format": "text" },
+          "expectedDestinationURL": { "label": "Expected destination", "format": "text" },
+          "outcome": { "label": "Outcome", "format": "text" },
+          "httpStatus": { "label": "Checker HTTP status", "format": "number" },
+          "error": { "label": "Error", "format": "object" }
+        }
+      }
+    }
+  }
+}

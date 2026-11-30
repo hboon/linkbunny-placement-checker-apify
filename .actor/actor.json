@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "backlink-placement-checker",
+  "title": "Backlink Placement Checker — anchor, rel and nofollow",
+  "version": "1.0",
+  "buildTag": "latest",
+  "readme": "./README.md",
+  "input": "./input_schema.json",
+  "storages": { "dataset": "./dataset_schema.json" },
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 256,
+  "defaultMemoryMbytes": 256,
+  "usesStandbyMode": false
+}

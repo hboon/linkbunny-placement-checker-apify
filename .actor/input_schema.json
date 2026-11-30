@@ -1,0 +1,22 @@
+{
+  "title": "Backlink Placement Checker input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "placements": {
+      "title": "Placements",
+      "type": "array",
+      "description": "Pages that should contain a backlink, and the public HTTPS URL each should point to. Up to 10.",
+      "editor": "json",
+      "minItems": 1,
+      "maxItems": 10,
+      "prefill": [
+        {
+          "publishedPageURL": "https://getlinkbunny.com/sandbox/chatgpt/reviewer-1/resources/",
+          "expectedDestinationURL": "https://getlinkbunny.com/sandbox/chatgpt/partner-1/"
+        }
+      ]
+    }
+  },
+  "required": ["placements"]
+}
