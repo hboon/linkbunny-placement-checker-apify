@@ -1,0 +1,13 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Placement check results",
+  "description": "One dataset item per placement, in input order.",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Results",
+      "description": "Placement results in the default dataset, shown with the Overview view.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}

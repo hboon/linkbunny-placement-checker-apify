@@ -27,11 +27,38 @@ describe("Actor definition", () => {
     expect(actor.readme).toBe("./README.md")
     expect(actor.input).toBe("./input_schema.json")
     expect(actor.storages.dataset).toBe("./dataset_schema.json")
+    expect(actor.output).toBe("./output_schema.json")
     expect([actor.minMemoryMbytes, actor.maxMemoryMbytes, actor.defaultMemoryMbytes]).toEqual([
       256, 256, 256,
     ])
     expect(actor.usesStandbyMode).toBe(false)
     expect(JSON.parse(read(".actor/dataset_schema.json")).actorSpecification).toBe(1)
+  })
+
+  test("output schema opens the default dataset in a view the dataset schema defines", () => {
+    const output = JSON.parse(read(join(".actor", actor.output)))
+    const datasetViews = JSON.parse(read(".actor/dataset_schema.json")).views
+    expect(output.actorOutputSchemaVersion).toBe(1)
+    expect(typeof output.title).toBe("string")
+
+    const entries = Object.values(output.properties) as Record<string, unknown>[]
+    expect(entries).toHaveLength(1)
+    const [results] = entries
+    expect(results.type).toBe("string")
+    expect(typeof results.title).toBe("string")
+
+    const runLinks: Record<string, string> = {
+      "links.apiDefaultDatasetUrl": "https://api.apify.com/v2/datasets/fixtureDatasetID",
+    }
+    const resolved = String(results.template).replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, name) => {
+      expect(runLinks[name]).toBeDefined()
+      return runLinks[name]
+    })
+    const url = new URL(resolved)
+    expect(url.origin + url.pathname).toBe(
+      "https://api.apify.com/v2/datasets/fixtureDatasetID/items",
+    )
+    expect(Object.keys(datasetViews)).toContain(url.searchParams.get("view") ?? "")
   })
 
   test("input limits match the code and the prefill is only the owned fixture", () => {
