@@ -1,12 +1,18 @@
 # Backlink Placement Checker
 
-Check whether a published page links to the URL it should. For each placement, give the page that should contain the link and the URL it should point to. The Actor reports whether the link is there, its anchor text, href, rel values and nofollow status, plus the page's HTTP status, redirects and declared canonical.
+Check a backlink you already know about. Give the page that should link to you and the URL the link should point to. You get `found`, `not_found` or `indeterminate`, plus the link's anchor text, rel values and nofollow status.
 
-I use it after a guest post, directory listing or link exchange goes live, and again a few weeks later to see whether the link is still there.
+Run it after a guest post, directory listing or link exchange goes live. Run it again later to see whether the link is still there.
+
+## Try one check
+
+Open **Input**, keep the prefilled example and select **Start**. The example checks a LinkBunny test page that links to its partner page with `rel="nofollow"`. In example runs on November 30, 2026, it returned `found` in 2–3 seconds.
+
+Then replace the two URLs with your own page and destination. One run takes up to 10 placements.
 
 ## Input
 
-- `placements`: 1 to 10 items. Each item has a `publishedPageURL` and an `expectedDestinationURL`. Both must be public HTTPS URLs.
+- `placements`: 1 to 10 items. Each item has a `publishedPageURL`, the page that should contain the link, and an `expectedDestinationURL`, the URL the link should point to. Both must be public HTTPS URLs.
 
 ```json
 {
@@ -21,18 +27,41 @@ I use it after a guest post, directory listing or link exchange goes live, and a
 
 ## Output
 
-The Actor writes one dataset item per placement:
+The Actor writes one dataset item per placement, in input order. Here is the item from an example run of the prefilled input, shortened:
 
-- `publishedPageURL` and `expectedDestinationURL`: the input pair
-- `outcome`: `found`, `not_found`, `indeterminate`, `not_checked` or `error`
-- `result`: the checker's full response when the check ran, with `matches` (anchor text, href, resolved URL, rel tokens and `nofollow` for each matching link), `source` and `destination` (HTTP status, final URL and redirects), the source's `declaredCanonical` and a `summary`
-- `error`: the error code and message when the check couldn't run
+```json
+{
+  "publishedPageURL": "https://getlinkbunny.com/sandbox/chatgpt/reviewer-1/resources/",
+  "expectedDestinationURL": "https://getlinkbunny.com/sandbox/chatgpt/partner-1/",
+  "outcome": "found",
+  "httpStatus": 200,
+  "result": {
+    "source": { "httpStatus": 200, "redirects": [], "declaredCanonical": null },
+    "matches": [
+      {
+        "href": "https://getlinkbunny.com/sandbox/chatgpt/partner-1/",
+        "anchorText": "ChatGPT synthetic partner 1",
+        "relTokens": ["nofollow"],
+        "nofollow": true
+      }
+    ],
+    "summary": {
+      "message": "1 matching nofollow link was found, and the backlink URL responded successfully. Ready to verify or report."
+    }
+  }
+}
+```
 
-The check compares links with the expected URL and with the redirects it observes for that URL. A `found` result can have an empty `matches` list when the matching links are too large to return.
+- `outcome`: `found` when the page links to the expected URL, or to a redirect the checker saw for it. `not_found` when the checker read the page's HTML and saw no matching link. `indeterminate` when it couldn't read the whole page and saw no match. `not_checked` and `error` mean the check didn't run or didn't finish, and `error` says why.
+- `anchorText`, `nofollow`, `pageHTTPStatus` and `summary`: the first matching link's anchor text and nofollow flag, the page's HTTP status and the summary message, copied out of `result` so the Overview table shows them.
+- `httpStatus`: the checker service's response status. The page's own status is `result.source.httpStatus`.
+- `result`: the checker's full response, with each matching link (`href`, resolved URL, anchor text, rel tokens and `nofollow`), the HTTP status, final URL and redirects of both URLs, the page's `declaredCanonical` and a `summary`.
+
+A `found` result can have an empty `matches` list when the matching links are too large to return.
 
 ## Cost
 
-The Actor charges no developer fee. Each run uses Apify platform usage on your Apify account, like any pay-per-usage Actor. It runs with 256 MB of memory and spends most of its time waiting for each check.
+The Actor charges no developer fee. Each run uses Apify platform usage on your Apify account, like any pay-per-usage Actor. It runs with 256 MB of memory. In example runs on November 30, 2026, a one-placement run took 2–3 seconds and the Console showed $0.000 (under $0.0005). Your usage depends on your plan and the pages you check. Checks are spaced at least 12 seconds apart, so a 10-placement run takes nearly two minutes or longer.
 
 ## Limits
 

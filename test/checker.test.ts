@@ -4,6 +4,7 @@ import {
   parseRetryAfterSeconds,
   readPlacements,
   runActor,
+  overviewFields,
   runPlacements,
   statusMessage,
 } from "../src/checker.mjs"
@@ -189,6 +190,10 @@ describe("requests", () => {
         outcome: "found",
         httpStatus: 200,
         result: foundResult,
+        pageHTTPStatus: 200,
+        anchorText: "Partner one",
+        nofollow: true,
+        summary: "Found",
       },
     ])
   })
@@ -242,7 +247,16 @@ describe("busy responses", () => {
     expect(h.calls[1].startedAt - h.calls[0].startedAt).toBeGreaterThanOrEqual(20_000)
     expect(h.calls[1].url.href).toBe(h.calls[0].url.href)
     expect(h.items).toEqual([
-      { ...fixturePair, outcome: "found", httpStatus: 200, result: foundResult },
+      {
+        ...fixturePair,
+        outcome: "found",
+        httpStatus: 200,
+        result: foundResult,
+        pageHTTPStatus: 200,
+        anchorText: "Partner one",
+        nofollow: true,
+        summary: "Found",
+      },
     ])
   })
 
@@ -408,5 +422,77 @@ describe("logging and status", () => {
     expect(
       statusMessage({ found: 0, not_found: 2, indeterminate: 0, not_checked: 1, error: 0 }),
     ).toBe("not found: 2, not checked: 1")
+  })
+})
+
+describe("overview fields", () => {
+  test("copies page status, first anchor, nofollow and summary, and leaves gaps null", () => {
+    expect(overviewFields(foundResult)).toEqual({
+      pageHTTPStatus: 200,
+      anchorText: "Partner one",
+      nofollow: true,
+      summary: "Found",
+    })
+    expect(overviewFields({ ...foundResult, matches: [] })).toEqual({
+      pageHTTPStatus: 200,
+      anchorText: null,
+      nofollow: null,
+      summary: "Found",
+    })
+    expect(overviewFields(null)).toEqual({
+      pageHTTPStatus: null,
+      anchorText: null,
+      nofollow: null,
+      summary: null,
+    })
+  })
+
+  test("a not_found item carries the page status and nulls for the missing link", async () => {
+    const notFoundResult = { ...foundResult, outcome: "not_found", matches: [] }
+    const h = harness([json(200, notFoundResult)])
+    await runPlacements({ placements: [fixturePair], ...h.dependencies })
+    expect(h.items).toEqual([
+      {
+        ...fixturePair,
+        outcome: "not_found",
+        httpStatus: 200,
+        result: notFoundResult,
+        pageHTTPStatus: 200,
+        anchorText: null,
+        nofollow: null,
+        summary: "Found",
+      },
+    ])
+  })
+
+  test("items without a checker result carry no overview fields", async () => {
+    const busy = json(
+      503,
+      { error: { code: "overloaded", message: "Busy" } },
+      { "Retry-After": "5" },
+    )
+    const h = harness([json(500, {}), { status: 200, body: "not json" }, busy, busy, busy])
+    await runPlacements({
+      placements: [
+        fixturePair,
+        fixturePair,
+        { publishedPageURL: "http://example.com/a", expectedDestinationURL: FIXTURE_DESTINATION },
+        fixturePair,
+        fixturePair,
+      ],
+      ...h.dependencies,
+    })
+    expect(h.items.map((item) => item.outcome)).toEqual([
+      "error",
+      "error",
+      "error",
+      "not_checked",
+      "not_checked",
+    ])
+    for (const item of h.items) {
+      for (const key of ["pageHTTPStatus", "anchorText", "nofollow", "summary"]) {
+        expect(item).not.toHaveProperty(key)
+      }
+    }
   })
 })

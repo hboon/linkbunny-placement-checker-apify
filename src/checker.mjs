@@ -24,6 +24,10 @@ const BUSY_STATUSES = new Set([429, 503])
  *   outcome: Outcome,
  *   httpStatus: number | null,
  *   result?: unknown,
+ *   pageHTTPStatus?: number | null,
+ *   anchorText?: string | null,
+ *   nofollow?: boolean | null,
+ *   summary?: string | null,
  *   error?: ItemError,
  * }} DatasetItem
  * @typedef {{
@@ -236,6 +240,23 @@ async function attemptCheck({ requestURL, fetchImpl, timeoutMs }) {
   }
 }
 
+/**
+ * Copies the fields people look for first out of the checker response, for the Overview table.
+ * @param {unknown} result
+ */
+export function overviewFields(result) {
+  const source = isRecord(result) && isRecord(result.source) ? result.source : null
+  const matches = isRecord(result) && Array.isArray(result.matches) ? result.matches : []
+  const firstMatch = isRecord(matches[0]) ? matches[0] : null
+  const summary = isRecord(result) && isRecord(result.summary) ? result.summary : null
+  return {
+    pageHTTPStatus: typeof source?.httpStatus === "number" ? source.httpStatus : null,
+    anchorText: typeof firstMatch?.anchorText === "string" ? firstMatch.anchorText : null,
+    nofollow: typeof firstMatch?.nofollow === "boolean" ? firstMatch.nofollow : null,
+    summary: typeof summary?.message === "string" ? summary.message : null,
+  }
+}
+
 /** @param {unknown} placement */
 function inputPair(placement) {
   return isRecord(placement)
@@ -323,7 +344,8 @@ export async function runPlacements({
       const attempt = await attemptCheck({ requestURL: prepared.requestURL, fetchImpl, timeoutMs })
       if (attempt.kind === "done") {
         const { kind: _kind, ...outcome } = attempt
-        await record(index, { ...pair, ...outcome })
+        const highlights = "result" in outcome ? overviewFields(outcome.result) : {}
+        await record(index, { ...pair, ...outcome, ...highlights })
         break
       }
       if (attemptNumber >= MAX_BUSY_RETRIES) {

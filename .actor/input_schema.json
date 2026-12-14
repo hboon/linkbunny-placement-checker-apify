@@ -6,7 +6,7 @@
     "placements": {
       "title": "Placements",
       "type": "array",
-      "description": "Pages that should contain a backlink, and the public HTTPS URL each should point to. Up to 10.",
+      "description": "Each item is one backlink to check. publishedPageURL is the page that should contain the link, and expectedDestinationURL is the URL the link should point to. Both must be public HTTPS URLs. Up to 10. Keep the prefilled example for your first run.",
       "editor": "json",
       "minItems": 1,
       "maxItems": 10,

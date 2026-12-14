@@ -9,7 +9,23 @@
         "type": "string",
         "enum": ["found", "not_found", "indeterminate", "not_checked", "error"]
       },
-      "httpStatus": { "type": ["integer", "null"] },
+      "httpStatus": {
+        "type": ["integer", "null"],
+        "description": "HTTP status of the checker response, not the page"
+      },
+      "pageHTTPStatus": {
+        "type": ["integer", "null"],
+        "description": "HTTP status of the published page"
+      },
+      "anchorText": {
+        "type": ["string", "null"],
+        "description": "Anchor text of the first matching link"
+      },
+      "nofollow": {
+        "type": ["boolean", "null"],
+        "description": "Whether the first matching link has rel nofollow"
+      },
+      "summary": { "type": ["string", "null"], "description": "The checker summary message" },
       "result": { "type": "object", "description": "The checker's response, unchanged" },
       "error": {
         "type": "object",
@@ -26,7 +42,16 @@
     "overview": {
       "title": "Overview",
       "transformation": {
-        "fields": ["publishedPageURL", "expectedDestinationURL", "outcome", "httpStatus", "error"]
+        "fields": [
+          "publishedPageURL",
+          "expectedDestinationURL",
+          "outcome",
+          "anchorText",
+          "nofollow",
+          "pageHTTPStatus",
+          "summary",
+          "error"
+        ]
       },
       "display": {
         "component": "table",
@@ -34,7 +59,10 @@
           "publishedPageURL": { "label": "Published page", "format": "text" },
           "expectedDestinationURL": { "label": "Expected destination", "format": "text" },
           "outcome": { "label": "Outcome", "format": "text" },
-          "httpStatus": { "label": "Checker HTTP status", "format": "number" },
+          "anchorText": { "label": "Anchor text", "format": "text" },
+          "nofollow": { "label": "Nofollow", "format": "boolean" },
+          "pageHTTPStatus": { "label": "Page HTTP status", "format": "number" },
+          "summary": { "label": "Summary", "format": "text" },
           "error": { "label": "Error", "format": "object" }
         }
       }
